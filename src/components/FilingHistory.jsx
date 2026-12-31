@@ -10,18 +10,14 @@ function formatFilingDate(date) {
   let month;
   let day;
 
-  // Handle YYYY-MM-DD
   if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
     [year, month, day] = value.split("-").map(Number);
-  }
-  // Handle DD/MM/YYYY
-  else if (/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
+  } else if (/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
     [day, month, year] = value.split("/").map(Number);
   } else {
     return value;
   }
 
-  // Validate that the date actually exists
   const parsed = new Date(Date.UTC(year, month - 1, day));
 
   if (
@@ -57,7 +53,13 @@ function getFilingDetails(filing) {
         .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
       const formattedValue = Array.isArray(value)
-        ? value.join(", ")
+        ? value
+            .map((item) =>
+              typeof item === "object" && item !== null
+                ? JSON.stringify(item)
+                : String(item)
+            )
+            .join(", ")
         : typeof value === "object"
           ? JSON.stringify(value)
           : String(value);
@@ -75,20 +77,21 @@ function FilingHistory({ filings }) {
   const [selectedType, setSelectedType] = useState("all");
   const [expandedFiling, setExpandedFiling] = useState(null);
 
-  // Generate a unique base ID for accessible expanded details
   const detailsBaseId = useId();
 
-  // Make sure the component receives a valid array
+  // Keep all original filing records
   const allFilings = Array.isArray(filings) ? filings : [];
 
-  // Get all filing types dynamically from original records
+  // Get filing types dynamically
   const filingTypes = useMemo(() => {
     return [
       ...new Set(
         allFilings
           .filter(
             (filing) =>
-              filing && typeof filing === "object" && !Array.isArray(filing)
+              filing &&
+              typeof filing === "object" &&
+              !Array.isArray(filing)
           )
           .map((filing) => filing.form)
           .filter(Boolean)
@@ -96,7 +99,7 @@ function FilingHistory({ filings }) {
     ].sort();
   }, [allFilings]);
 
-  // Search and filter filing records
+  // Search and filter records
   const filteredFilings = useMemo(() => {
     const search = searchTerm.trim().toLowerCase();
 
@@ -270,7 +273,9 @@ function FilingHistory({ filings }) {
         ) : (
           <div className="filing-empty">
             <div className="filing-empty-icon">⌕</div>
+
             <h3>No matching filings found</h3>
+
             <p>
               Try another search term or change the filing type filter.
             </p>

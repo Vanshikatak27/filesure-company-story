@@ -4,10 +4,10 @@ import { useState } from "react";
 function AnomalySection({ anomalies }) {
   const [activeFilter, setActiveFilter] = useState("all");
 
-  // Handle missing or invalid anomaly data safely
+  // Safely handle missing anomaly data
   const issueList = Array.isArray(anomalies) ? anomalies : [];
 
-  // Map detector severity values to display severity values
+  // Normalize severity values
   const getSeverity = (severity) => {
     const value = String(severity || "").toLowerCase().trim();
 
@@ -24,7 +24,7 @@ function AnomalySection({ anomalies }) {
     return "unclassified";
   };
 
-  // Count issues by displayed severity
+  // Count issues by severity
   const highCount = issueList.filter(
     (item) => getSeverity(item?.severity) === "high"
   ).length;
@@ -37,7 +37,7 @@ function AnomalySection({ anomalies }) {
     (item) => getSeverity(item?.severity) === "low"
   ).length;
 
-  // Apply the selected severity filter
+  // Filter issues based on selected severity
   const filteredIssues =
     activeFilter === "all"
       ? issueList
@@ -94,7 +94,9 @@ function AnomalySection({ anomalies }) {
       <div className="anomaly-list-header">
         <div>
           <h3>Detected issues</h3>
-          <p>Review each issue and understand why it was flagged.</p>
+          <p>
+            Review each issue and understand why it was flagged.
+          </p>
         </div>
 
         <div className="anomaly-filters">
@@ -108,6 +110,7 @@ function AnomalySection({ anomalies }) {
                   : "filter-button"
               }
               onClick={() => setActiveFilter(filter)}
+              aria-pressed={activeFilter === filter}
             >
               {filter === "all"
                 ? "All"
@@ -136,6 +139,7 @@ function AnomalySection({ anomalies }) {
 
                     <div>
                       <h4>{issue?.title || "Unspecified issue"}</h4>
+
                       <p>
                         {issue?.financialYear
                           ? `Financial year ${issue.financialYear}`
@@ -161,11 +165,13 @@ function AnomalySection({ anomalies }) {
         ) : (
           <div className="anomaly-empty">
             <div className="empty-icon">✓</div>
+
             <h4>
               {issueList.length === 0
                 ? "No issues detected"
                 : "No issues in this severity"}
             </h4>
+
             <p>
               {issueList.length === 0
                 ? "No anomalies were returned by the current detection process."

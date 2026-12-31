@@ -84,7 +84,8 @@ function CompanyInformation({ filings = [] }) {
 
   const initialDirectors = Array.isArray(incorporation?.directors)
     ? incorporation.directors.filter(
-        (director) => typeof director === "string" && director.trim()
+        (director) =>
+          typeof director === "string" && director.trim()
       )
     : [];
 
@@ -106,7 +107,7 @@ function CompanyInformation({ filings = [] }) {
       return dateA.getTime() - dateB.getTime();
     });
 
-  // Build the latest recorded director list
+  // Build the latest recorded director list.
   const latestDirectors = [...initialDirectors];
 
   directorChanges.forEach((record) => {
@@ -174,7 +175,6 @@ function CompanyInformation({ filings = [] }) {
       </div>
 
       <div className="company-info-grid">
-
         {/* Company Details */}
         <div className="company-info-card">
           <div className="company-info-card-heading">
@@ -189,17 +189,23 @@ function CompanyInformation({ filings = [] }) {
 
           <div className="company-info-item">
             <span>Initial directors</span>
-            <strong>{initialDirectors.length || "Not available"}</strong>
+            <strong>
+              {initialDirectors.length || "Not available"}
+            </strong>
           </div>
 
           <div className="company-info-item">
             <span>Initial capital</span>
-            <strong>{formatRupees(incorporation?.capital_inr)}</strong>
+            <strong>
+              {formatRupees(incorporation?.capital_inr)}
+            </strong>
           </div>
 
           <div className="company-info-item">
             <span>Company name</span>
-            <strong>Not available in records</strong>
+            <span className="company-name-unavailable">
+              Not included in source data
+            </span>
           </div>
         </div>
 
@@ -264,7 +270,7 @@ function CompanyInformation({ filings = [] }) {
         <div className="company-info-card">
           <div className="company-info-card-heading">
             <span className="company-info-icon">▤</span>
-            <h3>Shares & Shareholders</h3>
+            <h3>Shares &amp; Shareholders</h3>
           </div>
 
           {shareAllotments.length > 0 ? (
@@ -301,6 +307,7 @@ function CompanyInformation({ filings = [] }) {
                 <span>
                   {record.financial_year || "Year not available"}
                 </span>
+
                 <strong>
                   {formatNumber(record.shareholders)} shareholders
                 </strong>
@@ -368,7 +375,6 @@ function CompanyInformation({ filings = [] }) {
             </div>
           )}
         </div>
-
       </div>
 
       <p className="company-info-note">

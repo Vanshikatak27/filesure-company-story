@@ -7,6 +7,7 @@ import Sidebar from "./components/Sidebar";
 import AnomalySection from "./components/AnomalySection";
 import FilingHistory from "./components/FilingHistory";
 import CompanyInformation from "./components/CompanyInformation";
+import AboutReport from "./components/AboutReport";
 
 import {
   processAccountFilings,
@@ -15,15 +16,6 @@ import {
 } from "./utils/dataProcessing";
 
 import { detectFinancialAnomalies } from "./utils/anomalyDetection";
-
-const sectionIds = [
-  "overview",
-  "financial-performance",
-  "anomalies",
-  "filing-history",
-  "company-information",
-  "about-report",
-];
 
 function App() {
   const [dashboardData, setDashboardData] = useState(null);
@@ -74,6 +66,7 @@ function App() {
         });
       } catch (err) {
         console.error("Dashboard loading error:", err);
+
         setError(
           err.message || "Something went wrong while loading the data."
         );
@@ -85,54 +78,64 @@ function App() {
     loadDashboardData();
   }, []);
 
-  // Highlight the section currently visible on the screen.
-  useEffect(() => {
-    if (loading || error || !dashboardData) return;
-
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    if (!sections.length) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visibleSections = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort(
-            (a, b) =>
-              b.intersectionRatio - a.intersectionRatio
-          );
-
-        if (visibleSections.length > 0) {
-          setActiveSection(visibleSections[0].target.id);
-        }
-      },
-      {
-        root: null,
-        rootMargin: "-100px 0px -55% 0px",
-        threshold: [0, 0.1, 0.25, 0.5],
-      }
-    );
-
-    sections.forEach((section) => observer.observe(section));
-
-    return () => observer.disconnect();
-  }, [loading, error, dashboardData]);
-
-  // Navigate to a section and close the mobile menu.
   function handleNavigation(sectionId) {
-    const target = document.getElementById(sectionId);
-
-    if (!target) return;
-
     setActiveSection(sectionId);
     setMenuOpen(false);
 
-    target.scrollIntoView({
+    window.scrollTo({
+      top: 0,
       behavior: "smooth",
-      block: "start",
     });
+  }
+
+  const sectionTitles = {
+    overview: "Company Overview",
+    "financial-performance": "Financial Performance",
+    anomalies: "Anomalies & Risks",
+    "filing-history": "Filing History",
+    "company-information": "Company Information",
+    "about-report": "About This Report",
+  };
+
+  function renderActiveSection() {
+    switch (activeSection) {
+      case "overview":
+        return (
+          <CompanyOverview dashboardData={dashboardData} />
+        );
+
+      case "financial-performance":
+        return (
+          <FinancialCharts timeline={dashboardData.timeline} />
+        );
+
+      case "anomalies":
+        return (
+          <AnomalySection anomalies={dashboardData.anomalies} />
+        );
+
+      case "filing-history":
+        return (
+          <FilingHistory filings={dashboardData.originalFilings} />
+        );
+
+      case "company-information":
+        return (
+          <CompanyInformation
+            filings={dashboardData.originalFilings}
+          />
+        );
+
+      case "about-report":
+        return (
+          <AboutReport onNavigate={handleNavigation} />
+        );
+
+      default:
+        return (
+          <CompanyOverview dashboardData={dashboardData} />
+        );
+    }
   }
 
   if (loading) {
@@ -144,6 +147,7 @@ function App() {
       <div className="dashboard-error">
         <h2>Unable to load company information</h2>
         <p>{error}</p>
+
         <button onClick={() => window.location.reload()}>
           Try Again
         </button>
@@ -181,7 +185,7 @@ function App() {
             </button>
 
             <div className="header-title">
-              <h1>Company Overview</h1>
+              <h1>{sectionTitles[activeSection]}</h1>
               <p>Financial performance and company insights</p>
             </div>
           </div>
@@ -199,41 +203,22 @@ function App() {
         </header>
 
         <main className="dashboard-content">
-          <div className="page-introduction" id="about-report">
+          <div className="page-introduction">
             <div>
               <p className="page-eyebrow">FINANCIAL DASHBOARD</p>
-              <h2>Company at a glance</h2>
+
               <p>
-                Understand the company's financial position through
-                its reported filings.
+                Explore company financial performance and
+                official filing records.
               </p>
             </div>
           </div>
 
-          <div id="overview" className="dashboard-section">
-            <CompanyOverview dashboardData={dashboardData} />
-          </div>
-
           <div
-            id="financial-performance"
             className="dashboard-section"
+            key={activeSection}
           >
-            <FinancialCharts timeline={dashboardData.timeline} />
-          </div>
-
-          <div id="anomalies" className="dashboard-section">
-            <AnomalySection anomalies={dashboardData.anomalies} />
-          </div>
-
-          <div id="filing-history" className="dashboard-section">
-            <FilingHistory filings={dashboardData.originalFilings} />
-          </div>
-
-          <div
-            id="company-information"
-            className="dashboard-section"
-          >
-            <CompanyInformation filings={dashboardData.originalFilings} />
+            {renderActiveSection()}
           </div>
         </main>
       </div>
