@@ -203,16 +203,19 @@ function App() {
         </header>
 
         <main className="dashboard-content">
-          <div className="page-introduction">
-            <div>
-              <p className="page-eyebrow">FINANCIAL DASHBOARD</p>
 
-              <p>
-                Explore company financial performance and
-                official filing records.
-              </p>
+          {activeSection === "overview" && (
+            <div className="page-introduction">
+              <div>
+                <p className="page-eyebrow">FINANCIAL DASHBOARD</p>
+
+                <p>
+                  Explore company financial performance and
+                  official filing records.
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
           <div
             className="dashboard-section"
@@ -220,6 +223,7 @@ function App() {
           >
             {renderActiveSection()}
           </div>
+
         </main>
       </div>
     </div>

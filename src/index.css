@@ -2060,3 +2060,16 @@ body,
     flex-direction: column;
   }
 }
+/* Improve overview introduction readability */
+.page-introduction .page-eyebrow {
+  color: #315fce;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.page-introduction p:not(.page-eyebrow) {
+  color: #52647d;
+  font-size: 14px;
+  font-weight: 500;
+}
